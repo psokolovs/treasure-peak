@@ -120,7 +120,7 @@ const totalValueMC: ProblemTemplate = {
       id: uid(),
       templateId: 'money-total-value-mc',
       question: `What is the total value? ${describeCoinSet(coins)}`,
-      correctAnswer: String(answer),
+      correctAnswer: `${answer}\u00A2`,
       answerType: 'multipleChoice',
       choices: choices.map((c) => `${c}\u00A2`),
       hint: 'Add up each coin type separately, then combine.',

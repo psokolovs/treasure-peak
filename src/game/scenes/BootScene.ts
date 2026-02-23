@@ -1,7 +1,8 @@
 import { BaseScene } from './BaseScene';
 import { createAll as createAllTextures } from '../graphics/TextureFactory';
 import { useGameStore } from '../../store/gameStore';
-import { RANK_THRESHOLDS, type StarRank, type ThawState, THAW_THRESHOLDS } from '../../store/progressionSlice';
+import { type StarRank, type ThawState, THAW_THRESHOLDS } from '../../store/progressionSlice';
+import { RANKS } from '@/data/rank-config';
 import { PRIZES } from '../../data/prizes';
 import { ACHIEVEMENTS } from '../../data/achievements';
 
@@ -139,7 +140,8 @@ export class BootScene extends BaseScene {
 
     // --- Progression ---
     // Place treasures slightly above the threshold for this rank
-    const treasures = RANK_THRESHOLDS[rank] + Math.floor(Math.random() * 15) + 5;
+    const rankCfg = RANKS.find(r => r.rank === rank) ?? RANKS[0];
+    const treasures = rankCfg.treasureThreshold + Math.floor(Math.random() * 15) + 5;
     const thawState = THAW_THRESHOLDS.filter(t => treasures >= t).pop() ?? 0;
 
     useGameStore.setState({

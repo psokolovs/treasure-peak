@@ -4,6 +4,7 @@ import { ProgressionManager } from '../systems/ProgressionManager';
 import { EventBus, GameEvents } from '../systems/EventBus';
 import { KeyboardFocusManager } from '../systems/KeyboardFocusManager';
 import { useGameStore } from '../../store/gameStore';
+import { nextRank, treasuresToNextRank } from '@/data/rank-config';
 
 export class ClubhouseScene extends BaseScene {
   constructor() {
@@ -82,14 +83,24 @@ export class ClubhouseScene extends BaseScene {
       fontFamily: '"Press Start 2P"', fontSize: '10px', color: '#FFD700',
     });
 
+    // Next rank info
+    const next = nextRank(starRank);
+    const remaining = treasuresToNextRank(starRank, totalTreasuresDeposited);
+    const nextRankText = next
+      ? `Next: ${next.name} at ${next.treasureThreshold} treasures (need ${remaining} more)`
+      : 'Maximum rank reached!';
+    this.add.text(meterX, meterY + 55, nextRankText, {
+      fontFamily: 'Nunito', fontSize: '10px', color: '#aaaaaa',
+    });
+
     // Stats Board
-    this.add.text(meterX, meterY + 65, `Problems Solved: ${totalProblems}`, {
+    this.add.text(meterX, meterY + 75, `Problems Solved: ${totalProblems}`, {
       fontFamily: 'Nunito', fontSize: '13px', color: '#cccccc',
     });
-    this.add.text(meterX, meterY + 85, `Accuracy: ${totalProblems > 0 ? `${accuracyPct}%` : '--'}`, {
+    this.add.text(meterX, meterY + 95, `Accuracy: ${totalProblems > 0 ? `${accuracyPct}%` : '--'}`, {
       fontFamily: 'Nunito', fontSize: '13px', color: '#cccccc',
     });
-    this.add.text(meterX, meterY + 105, `Ascents: ${completedAscents}`, {
+    this.add.text(meterX, meterY + 115, `Ascents: ${completedAscents}`, {
       fontFamily: 'Nunito', fontSize: '13px', color: '#cccccc',
     });
 
@@ -97,8 +108,13 @@ export class ClubhouseScene extends BaseScene {
     const prizeAction = () => this.scene.start('PrizeRoomScene');
     const prizeBtn = this.createButton(width * 0.15, height * 0.55, 'Prize Room', 0x8B4513, prizeAction);
 
-    // Exit to Mountain door
-    const climbAction = () => this.scene.start('LevelScene', { level: 1 });
+    // Exit to Mountain door — reset resources & session for the new ascent
+    const climbAction = () => {
+      const s = useGameStore.getState();
+      s.resetAscent();             // nets=10, tools=0, snowballs=0, piles=[] (coins carry over)
+      s.resetSessionForAscent();   // level=1, encounters, enemies, room completions
+      this.scene.start('LevelScene', { level: 1 });
+    };
     const exitBtn = this.createButton(width * 0.5, height * 0.55, 'Climb Mountain!', 0x4466aa, climbAction);
 
     // Main Menu button

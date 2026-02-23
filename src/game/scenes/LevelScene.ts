@@ -11,6 +11,7 @@ import { ALL_TEMPLATES } from '@/data/problems';
 import { EventBus, GameEvents } from '../systems/EventBus';
 import { SnowballPile } from '../entities/SnowballPile';
 import { useGameStore } from '../../store/gameStore';
+import { RANKS, nextRank } from '@/data/rank-config';
 
 const LEVEL_WIDTH = 2400;
 const LEVEL_HEIGHT = 600;
@@ -402,14 +403,12 @@ export class LevelScene extends BaseScene {
         rank: this.progressionManager.getCurrentRank(),
         coins: this.resourceManager.getCoins(),
         level: this.level,
-        onPurchase: (itemId: string) => {
+        onPurchase: (itemId: string, priceCents: number) => {
           const item = this.shopManager.getItem(itemId);
           if (!item) return;
 
-          // Deduct coins (convert cent price to game coins: 5 cents per coin)
-          const priceCents = this.shopManager.getItemPrice(itemId);
-          const priceInCoins = Math.ceil(priceCents / 5);
-          if (!this.resourceManager.spendCoins(priceInCoins)) return;
+          // Deduct coins (1 game coin = 1 cent)
+          if (!this.resourceManager.spendCoins(priceCents)) return;
 
           // Award the purchased item
           switch (item.category) {
@@ -883,9 +882,11 @@ export class LevelScene extends BaseScene {
     net.destroy();
 
     const elfType = (elf as any).elfType as FriendlyElfType;
+    const elfX = elf.x;
+    const elfY = elf.y;
     if (elfType === 'plain') {
       this.resourceManager.addCoins(2);
-      this.showFloatingText(elf.x, elf.y - 20, '+2', '#FFD700');
+      this.showFloatingText(elfX, elfY - 20, '+2', '#FFD700');
     } else if (elfType === 'scroll' || elfType === 'goldenScroll') {
       // Trigger math problem
       const skill = (elf as any).scrollSkill;
@@ -902,7 +903,7 @@ export class LevelScene extends BaseScene {
 
           if (correct) {
             this.resourceManager.addCoins(3);
-            this.showFloatingText(elf.x, elf.y - 20, '+3', '#FFD700');
+            this.showFloatingText(elfX, elfY - 20, '+3', '#FFD700');
             if (elfType === 'goldenScroll') {
               // Reveal the level target number for all piles
               const target = this.resourceManager.getLevelTargetNumber();
@@ -1109,6 +1110,24 @@ export class LevelScene extends BaseScene {
     this.snowballText = this.add.text(16, hudY + 60, `Snowballs: ${this.resourceManager.getCarriedSnowballs()}`, style).setScrollFactor(0).setDepth(200);
 
     this.levelText = this.add.text(this.cameras.main.width - 16, hudY, `Level ${this.level}`, { ...style, color: '#FFD700' })
+      .setOrigin(1, 0).setScrollFactor(0).setDepth(200);
+
+    // Rank display (top-right, below level)
+    const rank = this.progressionManager.getCurrentRank();
+    const rankCfg = RANKS.find(r => r.rank === rank) ?? RANKS[0];
+    const stars = '\u2605'.repeat(rank) + '\u2606'.repeat(7 - rank);
+    const smallStyle = { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#FFD700', stroke: '#000000', strokeThickness: 2 };
+    this.add.text(this.cameras.main.width - 16, hudY + 20, `${stars} ${rankCfg.name}`, smallStyle)
+      .setOrigin(1, 0).setScrollFactor(0).setDepth(200);
+
+    // Progress to next rank
+    const storeState = useGameStore.getState();
+    const totalTreasures = storeState.progression.totalTreasuresDeposited;
+    const next = nextRank(rank);
+    const progressText = next
+      ? `Next rank: ${totalTreasures}/${next.treasureThreshold}`
+      : 'Max rank!';
+    this.add.text(this.cameras.main.width - 16, hudY + 34, progressText, { ...smallStyle, color: '#aaaaaa', fontSize: '7px' })
       .setOrigin(1, 0).setScrollFactor(0).setDepth(200);
   }
 

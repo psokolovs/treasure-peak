@@ -120,7 +120,10 @@ interface ProgressionState {
 ### Exported Constants
 
 ```typescript
-const RANK_THRESHOLDS = [0, 15, 40, 80, 140, 225, 350];
+// Rank thresholds are defined in src/data/rank-config.ts (single source of truth).
+// progressionSlice imports rankForTreasures() from rank-config to compute starRank.
+// Thresholds: 0, 15, 45, 90, 150, 250, 375
+
 const THAW_THRESHOLDS = [75, 150, 225, 300, 375, 450];
 
 enum StarRankTitle {

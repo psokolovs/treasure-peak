@@ -1,22 +1,5 @@
 import { EventBus, GameEvents } from './EventBus';
-
-export interface RankConfig {
-  rank: number;
-  title: string;
-  treasureThreshold: number;
-  snowballPilesPerLevel: number;
-  maxTreasuresPerAscent: number;
-}
-
-const RANK_CONFIGS: RankConfig[] = [
-  { rank: 1, title: 'Beginner', treasureThreshold: 0, snowballPilesPerLevel: 2, maxTreasuresPerAscent: 6 },
-  { rank: 2, title: 'Explorer', treasureThreshold: 15, snowballPilesPerLevel: 3, maxTreasuresPerAscent: 9 },
-  { rank: 3, title: 'Adventurer', treasureThreshold: 40, snowballPilesPerLevel: 3, maxTreasuresPerAscent: 9 },
-  { rank: 4, title: 'Mountaineer', treasureThreshold: 80, snowballPilesPerLevel: 4, maxTreasuresPerAscent: 12 },
-  { rank: 5, title: 'Trailblazer', treasureThreshold: 140, snowballPilesPerLevel: 4, maxTreasuresPerAscent: 12 },
-  { rank: 6, title: 'Summit Seeker', treasureThreshold: 225, snowballPilesPerLevel: 5, maxTreasuresPerAscent: 15 },
-  { rank: 7, title: 'Champion', treasureThreshold: 350, snowballPilesPerLevel: 5, maxTreasuresPerAscent: 15 },
-];
+import { RANKS, type RankConfig } from '@/data/rank-config';
 
 const THAW_MILESTONES = [75, 150, 225, 300, 375, 450];
 
@@ -51,11 +34,11 @@ export class ProgressionManager {
   }
 
   getRankConfig(): RankConfig {
-    return RANK_CONFIGS[this.currentRank - 1];
+    return RANKS[this.currentRank - 1];
   }
 
   getRankTitle(): string {
-    return this.getRankConfig().title;
+    return this.getRankConfig().name;
   }
 
   getThawState(): ThawState {
@@ -104,9 +87,9 @@ export class ProgressionManager {
   }
 
   private recalculateRank(): void {
-    for (let i = RANK_CONFIGS.length - 1; i >= 0; i--) {
-      if (this.totalTreasuresDeposited >= RANK_CONFIGS[i].treasureThreshold) {
-        this.currentRank = RANK_CONFIGS[i].rank;
+    for (let i = RANKS.length - 1; i >= 0; i--) {
+      if (this.totalTreasuresDeposited >= RANKS[i].treasureThreshold) {
+        this.currentRank = RANKS[i].rank;
         return;
       }
     }
@@ -140,8 +123,8 @@ export class ProgressionManager {
     this.recalculateRank();
   }
 
-  static getRankConfigs(): RankConfig[] {
-    return [...RANK_CONFIGS];
+  static getRankConfigs(): readonly RankConfig[] {
+    return RANKS;
   }
 
   static getThawMilestones(): number[] {

@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 import type { GameStore } from './gameStore';
+import { RANKS, rankForTreasures } from '@/data/rank-config';
 
 // --- Types ---
 
@@ -33,20 +34,6 @@ export const RANK_TITLE_MAP: Record<StarRank, StarRankTitle> = {
   7: StarRankTitle.Champion,
 };
 
-/**
- * Rank thresholds: cumulative treasures deposited required to reach each rank.
- * Designed so the player reaches Champion after roughly 20-30 full ascents.
- */
-export const RANK_THRESHOLDS: Record<StarRank, number> = {
-  1: 0,     // Beginner: start
-  2: 20,    // Explorer
-  3: 50,    // Adventurer
-  4: 100,   // Mountaineer
-  5: 175,   // Trailblazer
-  6: 275,   // Summit Seeker
-  7: 400,   // Champion
-};
-
 // --- Slice State ---
 
 export interface ProgressionState {
@@ -71,14 +58,7 @@ export type ProgressionSlice = ProgressionState & ProgressionActions;
 // --- Helpers ---
 
 function computeStarRank(totalTreasures: number): StarRank {
-  let rank: StarRank = 1;
-  for (let r = 7; r >= 1; r--) {
-    if (totalTreasures >= RANK_THRESHOLDS[r as StarRank]) {
-      rank = r as StarRank;
-      break;
-    }
-  }
-  return rank;
+  return rankForTreasures(totalTreasures).rank as StarRank;
 }
 
 function computeThawState(totalTreasures: number): ThawState {

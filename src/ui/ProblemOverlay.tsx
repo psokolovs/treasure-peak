@@ -172,7 +172,7 @@ export const ProblemOverlay: React.FC<ProblemOverlayProps> = ({ problem, isGolde
     inputRef.current?.focus();
   }, []);
 
-  // Number key shortcuts for multiple choice + Escape to skip
+  // Keyboard shortcuts: number keys for multiple choice, Enter to submit, Escape to skip
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (feedback === 'correct') return;
@@ -183,8 +183,12 @@ export const ProblemOverlay: React.FC<ProblemOverlayProps> = ({ problem, isGolde
           submitRef.current?.focus();
         }
       }
+      if (e.key === 'Enter' && problem.choices) {
+        e.preventDefault();
+        submitRef.current?.click();
+      }
       if (e.key === 'Escape') {
-        onAnswer(false);
+        try { onAnswer(false); } catch (err) { console.error('ProblemOverlay: onAnswer error on escape', err); }
         onClose();
       }
     };
@@ -200,7 +204,7 @@ export const ProblemOverlay: React.FC<ProblemOverlayProps> = ({ problem, isGolde
     if (isCorrect) {
       setFeedback('correct');
       setTimeout(() => {
-        onAnswer(true);
+        try { onAnswer(true); } catch (e) { console.error('ProblemOverlay: onAnswer error', e); }
         onClose();
       }, 1200);
     } else {
@@ -211,7 +215,7 @@ export const ProblemOverlay: React.FC<ProblemOverlayProps> = ({ problem, isGolde
         setShowExplanation(true);
         setFeedback('wrong');
         setTimeout(() => {
-          onAnswer(false);
+          try { onAnswer(false); } catch (e) { console.error('ProblemOverlay: onAnswer error', e); }
           onClose();
         }, 3000);
       } else if (newAttempts >= 2 && problem.hint) {
@@ -333,8 +337,12 @@ export const ProblemOverlay: React.FC<ProblemOverlayProps> = ({ problem, isGolde
 
         {/* Skip button (always available) */}
         <button
-          onClick={() => { onAnswer(false); onClose(); }}
-          className="w-full mt-2 text-gray-500 hover:text-gray-300 text-xs font-ui transition-colors"
+          onClick={() => {
+            try { onAnswer(false); } catch (e) { console.error('ProblemOverlay: onAnswer error on skip', e); }
+            onClose();
+          }}
+          disabled={feedback === 'correct'}
+          className="w-full mt-2 text-gray-500 hover:text-gray-300 text-xs font-ui transition-colors disabled:opacity-30"
         >
           Skip this problem
         </button>

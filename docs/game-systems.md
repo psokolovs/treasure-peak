@@ -156,15 +156,17 @@ When `nets === 0 && coins < 4`, the system flags that the player needs a safety 
 
 ### Rank System
 
+Rank thresholds are defined in `src/data/rank-config.ts` (single source of truth).
+
 | Rank | Title | Threshold | Piles/Level | Price Mult |
 |------|-------|-----------|-------------|------------|
-| 1 | Beginner | 0 | 2 | 1.0x |
-| 2 | Explorer | 15 | 3 | 1.0x |
-| 3 | Adventurer | 40 | 3 | 1.5x |
-| 4 | Mountaineer | 80 | 4 | 2.0x |
-| 5 | Trailblazer | 140 | 4 | 2.5x |
-| 6 | Summit Seeker | 225 | 5 | 3.0x |
-| 7 | Champion | 350 | 5 | 3.0x |
+| 1 | Beginner | 0 | 5 | 1.0x |
+| 2 | Explorer | 15 | 5 | 1.0x |
+| 3 | Adventurer | 45 | 4 | 1.5x |
+| 4 | Mountaineer | 90 | 4 | 2.0x |
+| 5 | Trailblazer | 150 | 3 | 2.5x |
+| 6 | Summit Seeker | 250 | 3 | 3.0x |
+| 7 | Champion | 375 | 3 | 3.0x |
 
 ### Thaw System
 

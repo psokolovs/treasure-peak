@@ -38,57 +38,57 @@ describe('ProgressionManager', () => {
       expect(pm.getCurrentRank()).toBe(2);
     });
 
-    it('rank is 2 with 39 treasures (below 40 threshold)', () => {
-      depositN(39);
+    it('rank is 2 with 44 treasures (below 45 threshold)', () => {
+      depositN(44);
       expect(pm.getCurrentRank()).toBe(2);
     });
 
-    it('rank is 3 at 40 treasures', () => {
-      depositN(40);
+    it('rank is 3 at 45 treasures', () => {
+      depositN(45);
       expect(pm.getCurrentRank()).toBe(3);
     });
 
-    it('rank is 3 with 79 treasures', () => {
-      depositN(79);
+    it('rank is 3 with 89 treasures', () => {
+      depositN(89);
       expect(pm.getCurrentRank()).toBe(3);
     });
 
-    it('rank is 4 at 80 treasures', () => {
-      depositN(80);
+    it('rank is 4 at 90 treasures', () => {
+      depositN(90);
       expect(pm.getCurrentRank()).toBe(4);
     });
 
-    it('rank is 4 with 139 treasures', () => {
-      depositN(139);
+    it('rank is 4 with 149 treasures', () => {
+      depositN(149);
       expect(pm.getCurrentRank()).toBe(4);
     });
 
-    it('rank is 5 at 140 treasures', () => {
-      depositN(140);
+    it('rank is 5 at 150 treasures', () => {
+      depositN(150);
       expect(pm.getCurrentRank()).toBe(5);
     });
 
-    it('rank is 5 with 224 treasures', () => {
-      depositN(224);
+    it('rank is 5 with 249 treasures', () => {
+      depositN(249);
       expect(pm.getCurrentRank()).toBe(5);
     });
 
-    it('rank is 6 at 225 treasures', () => {
-      depositN(225);
+    it('rank is 6 at 250 treasures', () => {
+      depositN(250);
       expect(pm.getCurrentRank()).toBe(6);
     });
 
-    it('rank is 6 with 349 treasures', () => {
-      depositN(349);
+    it('rank is 6 with 374 treasures', () => {
+      depositN(374);
       expect(pm.getCurrentRank()).toBe(6);
     });
 
-    it('rank is 7 at 350 treasures', () => {
-      depositN(350);
+    it('rank is 7 at 375 treasures', () => {
+      depositN(375);
       expect(pm.getCurrentRank()).toBe(7);
     });
 
-    it('rank is 7 well above 350', () => {
+    it('rank is 7 well above 375', () => {
       depositN(500);
       expect(pm.getCurrentRank()).toBe(7);
     });
@@ -208,7 +208,7 @@ describe('ProgressionManager', () => {
       const cb = vi.fn();
       bus.on(GameEvents.RANK_CHANGED, cb);
 
-      depositN(25); // total 40, rank 3
+      depositN(30); // total 45, rank 3
       expect(cb).toHaveBeenCalledWith(3, 2);
     });
   });
@@ -255,38 +255,38 @@ describe('ProgressionManager', () => {
   // getSnowballPilesPerLevel correct per rank
   // -----------------------------------------------------------------------
   describe('getSnowballPilesPerLevel', () => {
-    it('returns 2 at rank 1', () => {
-      expect(pm.getSnowballPilesPerLevel()).toBe(2);
+    it('returns 5 at rank 1', () => {
+      expect(pm.getSnowballPilesPerLevel()).toBe(5);
     });
 
-    it('returns 3 at rank 2', () => {
+    it('returns 5 at rank 2', () => {
       depositN(15);
-      expect(pm.getSnowballPilesPerLevel()).toBe(3);
+      expect(pm.getSnowballPilesPerLevel()).toBe(5);
     });
 
-    it('returns 3 at rank 3', () => {
-      depositN(40);
-      expect(pm.getSnowballPilesPerLevel()).toBe(3);
+    it('returns 4 at rank 3', () => {
+      depositN(45);
+      expect(pm.getSnowballPilesPerLevel()).toBe(4);
     });
 
     it('returns 4 at rank 4', () => {
-      depositN(80);
+      depositN(90);
       expect(pm.getSnowballPilesPerLevel()).toBe(4);
     });
 
-    it('returns 4 at rank 5', () => {
-      depositN(140);
-      expect(pm.getSnowballPilesPerLevel()).toBe(4);
+    it('returns 3 at rank 5', () => {
+      depositN(150);
+      expect(pm.getSnowballPilesPerLevel()).toBe(3);
     });
 
-    it('returns 5 at rank 6', () => {
-      depositN(225);
-      expect(pm.getSnowballPilesPerLevel()).toBe(5);
+    it('returns 3 at rank 6', () => {
+      depositN(250);
+      expect(pm.getSnowballPilesPerLevel()).toBe(3);
     });
 
-    it('returns 5 at rank 7', () => {
-      depositN(350);
-      expect(pm.getSnowballPilesPerLevel()).toBe(5);
+    it('returns 2 at rank 7', () => {
+      depositN(375);
+      expect(pm.getSnowballPilesPerLevel()).toBe(2);
     });
   });
 

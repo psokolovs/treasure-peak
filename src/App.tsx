@@ -8,6 +8,7 @@ import { ProblemOverlay } from './ui/ProblemOverlay';
 import { EventBus, GameEvents } from './game/systems/EventBus';
 import { SaveManager } from './game/systems/SaveManager';
 import { useGameStore, resetGameStore } from './store/gameStore';
+import { rankForTreasures } from './data/rank-config';
 import type { SaveData } from './game/systems/SaveManager';
 
 type Screen = 'menu' | 'game' | 'settings' | 'dashboard';
@@ -155,9 +156,16 @@ export const App: React.FC = () => {
     if (data) {
       // Merge with defaults so new fields added in future versions get filled
       const defaults = useGameStore.getInitialState();
+      const mergedProgression = { ...defaults.progression, ...data.progression };
+
+      // Recalculate starRank from totalTreasuresDeposited in case rank
+      // thresholds changed since the save was created.
+      const correctRank = rankForTreasures(mergedProgression.totalTreasuresDeposited);
+      mergedProgression.starRank = correctRank.rank;
+
       useGameStore.setState({
         resources: { ...defaults.resources, ...data.resources },
-        progression: { ...defaults.progression, ...data.progression },
+        progression: mergedProgression,
         session: { ...defaults.session, ...data.session },
         profile: { ...defaults.profile, ...data.profile },
       });

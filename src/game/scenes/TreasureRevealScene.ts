@@ -5,6 +5,7 @@ import { PrizeManager } from '../systems/PrizeManager';
 import { EventBus, GameEvents } from '../systems/EventBus';
 import { KeyboardFocusManager } from '../systems/KeyboardFocusManager';
 import { useGameStore } from '../../store/gameStore';
+import { RANKS } from '@/data/rank-config';
 
 interface TreasureRevealData {
   treasures: string[];
@@ -36,7 +37,30 @@ export class TreasureRevealScene extends BaseScene {
         store.addTreasureThisAscent(tid);
       }
     }
+    const oldRank = store.progression.starRank;
     store.depositTreasures();
+    const newRank = useGameStore.getState().progression.starRank;
+    const didRankUp = newRank > oldRank;
+
+    // Award a random toy prize for completing this ascent
+    const prizeManager = new PrizeManager();
+    const claimedIds = store.profile.prizesClaimed.map(p => p.id);
+    prizeManager.deserialize(claimedIds);
+    const prize = prizeManager.claimRandomPrize();
+    if (prize) {
+      store.addPrize({ id: prize.id, name: prize.name, earnedAt: Date.now() });
+    }
+
+    // Record this ascent as completed
+    store.addSessionRecord({
+      id: `ascent-${Date.now()}`,
+      startedAt: Date.now(),
+      endedAt: Date.now(),
+      treasuresFound: count,
+      problemsSolved: 0,
+      coinsEarned: 0,
+      ascentCompleted: true,
+    });
 
     // Persist after treasure deposit — the most important save point
     EventBus.getInstance().emit(GameEvents.REQUEST_SAVE);
@@ -104,11 +128,52 @@ export class TreasureRevealScene extends BaseScene {
       duration: 500,
     });
 
+    // Show prize earned
+    if (prize) {
+      const prizeText = this.add.text(width / 2, chestY + 90, `Prize earned: ${prize.name}!`, {
+        fontFamily: 'Nunito', fontSize: '14px', color: '#88ffaa',
+      }).setOrigin(0.5).setAlpha(0);
+      this.tweens.add({ targets: prizeText, alpha: 1, delay: 1800, duration: 500 });
+    }
+
     if (count === 0) {
-      const encourage = this.add.text(width / 2, chestY + 90, 'Keep exploring next time!', {
+      const encourage = this.add.text(width / 2, chestY + (prize ? 115 : 90), 'Keep exploring next time!', {
         fontFamily: 'Nunito', fontSize: '14px', color: '#88bbff',
       }).setOrigin(0.5).setAlpha(0);
       this.tweens.add({ targets: encourage, alpha: 1, delay: 1800, duration: 500 });
+    }
+
+    // Rank-up celebration
+    if (didRankUp) {
+      const rankCfg = RANKS.find(r => r.rank === newRank) ?? RANKS[0];
+      const rankStars = '\u2605'.repeat(newRank) + '\u2606'.repeat(7 - newRank);
+      const rankUpDelay = 2300;
+
+      const rankUpText = this.add.text(width / 2, chestY + 130, 'Rank Up!', {
+        fontFamily: '"Press Start 2P"', fontSize: '20px', color: '#FFD700',
+        stroke: '#000', strokeThickness: 4,
+      }).setOrigin(0.5).setAlpha(0).setScale(0.5);
+
+      this.tweens.add({
+        targets: rankUpText,
+        alpha: 1,
+        scale: 1,
+        delay: rankUpDelay,
+        duration: 600,
+        ease: 'Back.easeOut',
+      });
+
+      const rankNameText = this.add.text(width / 2, chestY + 160, `${rankStars} ${rankCfg.name}`, {
+        fontFamily: '"Press Start 2P"', fontSize: '11px', color: '#ffee88',
+        stroke: '#000', strokeThickness: 2,
+      }).setOrigin(0.5).setAlpha(0);
+
+      this.tweens.add({
+        targets: rankNameText,
+        alpha: 1,
+        delay: rankUpDelay + 400,
+        duration: 500,
+      });
     }
 
     // Treasure sprites flying into chest

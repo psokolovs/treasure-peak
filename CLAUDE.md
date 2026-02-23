@@ -127,7 +127,7 @@ src/
 
 ## Star Rank System
 
-7 ranks with treasure thresholds: 0 (Beginner), 15 (Explorer), 40 (Adventurer), 80 (Mountaineer), 140 (Trailblazer), 225 (Summit Seeker), 350 (Champion).
+7 ranks with treasure thresholds defined in `src/data/rank-config.ts` (single source of truth): 0 (Beginner), 15 (Explorer), 45 (Adventurer), 90 (Mountaineer), 150 (Trailblazer), 250 (Summit Seeker), 375 (Champion).
 
 ## Thaw Milestones
 
@@ -142,6 +142,8 @@ src/
 - Entity constructors need `scene.add.existing(this as any)` due to Phaser type constraints.
 - CastleMazeScene climbing requires disabling the platform collider (`platformCollider.active = false`) so the player can pass through platforms while on ladders. The collider must stay disabled both while actively climbing AND while hovering on a ladder (not pressing up/down) — re-enabling it mid-ladder wedges the player into platforms.
 - `CastleManager.generateMazeLayout()` uses `ensurePlatformAt()` to guarantee every correct-path ladder lands on a platform. Ladder X positions are constrained to stay within the standing platform's bounds so the player can always walk between consecutive ladders. A final exit ladder connects the top platform to the exit zone.
+- **Do not duplicate rank thresholds.** All rank thresholds, snowball pile counts, and price multipliers live in `src/data/rank-config.ts`. Both `progressionSlice.ts` and `ProgressionManager.ts` import from there — never add local threshold arrays.
+- Money multiple-choice templates: `correctAnswer` must include the `¢` suffix to match the choice labels (e.g., `"19¢"` not `"19"`), since `ProblemOverlay` compares them as strings.
 
 ## Test Conventions
 

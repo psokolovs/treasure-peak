@@ -469,7 +469,7 @@ export class CrystalCaveScene extends BaseScene {
 
     if (correct) {
       this.completed = true;
-      this.showFeedback(`Correct! ${this.correctAnswer} crystals! +5 coins`, '#44ff44');
+      this.showFeedback(`Correct! ${this.correctAnswer} crystals!`, '#44ff44');
       this.playCrystalShimmer();
       this.playCorrectAnimation();
       this.addManagedTimer({

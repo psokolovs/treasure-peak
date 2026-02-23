@@ -6,7 +6,7 @@ interface ShopSceneData {
   rank: number;
   coins: number;
   level: number;
-  onPurchase: (itemId: string) => void;
+  onPurchase: (itemId: string, priceCents: number) => void;
   onExit: () => void;
 }
 
@@ -342,6 +342,10 @@ export class ShopScene extends BaseScene {
   // ------------------------------------------------------------------
 
   private openMakingChange(itemId: string, priceCents: number): void {
+    if (this.sceneData.coins < priceCents) {
+      this.showMsg(`Not enough coins! Need ${priceCents}, have ${this.sceneData.coins}`);
+      return;
+    }
     this.selectedItem = itemId;
     this.targetPrice = priceCents;
     this.paidAmount = 0;
@@ -370,6 +374,12 @@ export class ShopScene extends BaseScene {
       return;
     }
 
+    // Check player can actually afford this with their game coins
+    if (this.sceneData.coins < this.targetPrice) {
+      this.showMsg(`You only have ${this.sceneData.coins} coins!`);
+      return;
+    }
+
     const changeDue = this.paidAmount - this.targetPrice;
     if (changeDue > 0) {
       this.showMsg(`Correct! Change: ${this.shopManager.formatPrice(changeDue)}`);
@@ -377,8 +387,13 @@ export class ShopScene extends BaseScene {
       this.showMsg('Exact change! Great job!');
     }
 
-    // Process purchase
-    this.sceneData.onPurchase(this.selectedItem);
+    // Process purchase — pass price so LevelScene deducts the right amount
+    this.sceneData.onPurchase(this.selectedItem, this.targetPrice);
+
+    // Update local coin count and display
+    this.sceneData.coins -= this.targetPrice;
+    this.coinDisplay.setText(`Coins: ${this.sceneData.coins}`);
+
     this.selectedItem = null;
     this.coinTray.setVisible(false);
     this.clearPayment();
